@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Cookie Ad Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 40px; background: #f9f9f9; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .box { border: 2px solid #333; padding: 20px; margin: 20px 0; border-radius: 10px; background: white; }
+        .premium { border-color: gold; background: #fff8e7; box-shadow: 0 0 15px rgba(255, 215, 0, 0.3); }
+        button { padding: 12px 24px; font-size: 18px; cursor: pointer; border: none; border-radius: 8px; font-weight: bold; margin: 5px; }
+        #premiumBtn { background: gold; color: #333; }
+        #clearBtn { background: #ddd; color: #333; }
+        #status { margin-top: 15px; font-weight: bold; color: #555; font-size: 18px; }
+        .ad-container { 
+            margin: 30px 0; 
+            padding: 20px; 
+            background: #fff; 
+            border: 2px dashed #ccc; 
+            border-radius: 10px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ad-label { font-size: 12px; color: #999; margin-bottom: 10px; }
+        .instructions { background: #eef; padding: 15px; border-radius: 8px; text-align: left; margin: 20px 0; font-size: 14px; }
+        .stats { display: flex; justify-content: space-around; margin: 20px 0; }
+        .stat-box { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; flex: 1; margin: 0 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🍪 Premium Cookie Ad Tester</h1>
+    <p>Set a premium cookie and see if the ad network changes behavior</p>
+
+    <!-- Status Box -->
+    <div class="box" id="statusBox">
+        <p><strong>Current Cookie Status:</strong></p>
+        <p id="status">❌ No premium cookie set</p>
+        <p style="font-size: 14px; color: #888;">Cookie name: <code>user_tier</code></p>
+    </div>
+
+    <!-- Buttons -->
+    <div>
+        <button id="premiumBtn">🔥 Set Premium Cookie</button>
+        <button id="clearBtn">🗑️ Clear Cookie</button>
+        <button id="refreshBtn" style="background:#4CAF50; color:white;">🔄 Reload Ad</button>
+    </div>
+
+    <!-- Stats (fake) -->
+    <div class="stats">
+        <div class="stat-box">
+            <strong>User Tier:</strong> <span id="tierDisplay">Standard</span>
+        </div>
+        <div class="stat-box">
+            <strong>Estimated CPM:</strong> <span id="cpmDisplay">$0.50</span>
+        </div>
+        <div class="stat-box">
+            <strong>Ad Quality:</strong> <span id="qualityDisplay">Basic</span>
+        </div>
+    </div>
+
+    <!-- Ad Container -->
+    <div class="ad-container" id="adContainer">
+        <div>
+            <div class="ad-label">📢 AD PLACEMENT</div>
+            <div id="adCode"></div>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <strong>🧪 How to test:</strong>
+        <ol>
+            <li>Click <strong>"Set Premium Cookie"</strong> – check the status box turns gold.</li>
+            <li>Open <strong>DevTools (F12)</strong> → <strong>Network tab</strong>.</li>
+            <li>Click <strong>"Reload Ad"</strong> and watch for the ad script request.</li>
+            <li>See if the ad content or request parameters change.</li>
+            <li>Try in <strong>Incognito mode</strong> with and without the cookie.</li>
+        </ol>
+        <p style="margin-top:10px; font-size:13px; color:#666;">
+            ⚠️ Note: Most ad networks use their own tracking cookies, so this is a test to see if your custom cookie influences their decision.
+        </p>
+    </div>
+
+</div>
+
+<script>
+    // --- Cookie Functions ---
+    const COOKIE_NAME = "user_tier";
+    const COOKIE_VALUE = "premium";
+    const COOKIE_DAYS = 7;
+
+    function setCookie(name, value, days) {
+        const d = new Date();
+        d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+        document.cookie = `${name}=${value}; expires=${d.toUTCString()}; path=/; SameSite=Lax`;
+        updateStatus();
+        updateStats();
+    }
+
+    function getCookie(name) {
+        const cookies = document.cookie.split('; ');
+        for (let c of cookies) {
+            const [key, val] = c.split('=');
+            if (key === name) return val;
+        }
+        return null;
+    }
+
+    function deleteCookie(name) {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+        updateStatus();
+        updateStats();
+    }
+
+    // --- UI Updates ---
+    function updateStatus() {
+        const val = getCookie(COOKIE_NAME);
+        const statusEl = document.getElementById('status');
+        const box = document.getElementById('statusBox');
+        const tierDisplay = document.getElementById('tierDisplay');
+        
+        if (val === COOKIE_VALUE) {
+            statusEl.textContent = `✅ PREMIUM (${COOKIE_NAME}=${val})`;
+            box.className = 'box premium';
+            tierDisplay.textContent = '🔥 PREMIUM';
+        } else if (val) {
+            statusEl.textContent = `ℹ️ Cookie set: ${COOKIE_NAME}=${val}`;
+            box.className = 'box';
+            tierDisplay.textContent = val.charAt(0).toUpperCase() + val.slice(1);
+        } else {
+            statusEl.textContent = '❌ No premium cookie set';
+            box.className = 'box';
+            tierDisplay.textContent = 'Standard';
+        }
+    }
+
+    function updateStats() {
+        const val = getCookie(COOKIE_NAME);
+        const cpmDisplay = document.getElementById('cpmDisplay');
+        const qualityDisplay = document.getElementById('qualityDisplay');
+        
+        if (val === COOKIE_VALUE) {
+            cpmDisplay.textContent = '$3.50 - $5.00';
+            qualityDisplay.textContent = '🔷 Premium / High CTR';
+        } else {
+            cpmDisplay.textContent = '$0.50 - $1.20';
+            qualityDisplay.textContent = '🟦 Standard';
+        }
+    }
+
+    // --- Ad Loader ---
+    function loadAd() {
+        const adContainer = document.getElementById('adCode');
+        // Clear existing ad
+        adContainer.innerHTML = '';
+        
+        // Re-insert the ad script
+        const script1 = document.createElement('script');
+        script1.textContent = `
+            atOptions = {
+                'key' : '62ba6b2106fe2abcd6159c5b83039bcc',
+                'format' : 'iframe',
+                'height' : 90,
+                'width' : 728,
+                'params' : {}
+            };
+        `;
+        
+        const script2 = document.createElement('script');
+        script2.src = 'https://www.highperformanceformat.com/62ba6b2106fe2abcd6159c5b83039bcc/invoke.js';
+        script2.async = true;
+        
+        adContainer.appendChild(script1);
+        adContainer.appendChild(script2);
+        
+        console.log('🔄 Ad reloaded. Cookie status:', getCookie(COOKIE_NAME) || 'none');
+    }
+
+    // --- Event Listeners ---
+    document.getElementById('premiumBtn').addEventListener('click', () => {
+        setCookie(COOKIE_NAME, COOKIE_VALUE, COOKIE_DAYS);
+        loadAd(); // Reload ad with new cookie
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        deleteCookie(COOKIE_NAME);
+        loadAd(); // Reload ad without cookie
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadAd);
+
+    // --- Init ---
+    updateStatus();
+    updateStats();
+    loadAd(); // Load ad on page load
+
+    // Auto-refresh stats every 2 seconds (just for demo)
+    setInterval(updateStats, 2000);
+</script>
+
+</body>
+</html>
